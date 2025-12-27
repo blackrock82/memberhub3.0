@@ -1,0 +1,218 @@
+openapi: 3.0.3
+info:
+  title: MemberHub REST API
+  description: REST API for MemberHub system (Users, Authentication, Bookings)
+  version: 1.0.0
+
+servers:
+  - url: http://localhost:8000
+
+tags:
+  - name: Auth
+  - name: Users
+  - name: Bookings
+
+paths:
+  /api/auth/login/:
+    post:
+      tags: [Auth]
+      summary: User login
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginRequest"
+      responses:
+        "200":
+          description: Login successful
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LoginResponse"
+        "401":
+          description: Invalid credentials
+
+  /api/users/:
+    get:
+      tags: [Users]
+      summary: Get all users
+      parameters:
+        - in: query
+          name: role
+          schema:
+            type: string
+          description: Filter users by role
+      responses:
+        "200":
+          description: List of users
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/User"
+
+    post:
+      tags: [Users]
+      summary: Create new user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UserCreate"
+      responses:
+        "201":
+          description: User created
+        "400":
+          description: Validation error
+
+  /api/users/{id}/:
+    get:
+      tags: [Users]
+      summary: Get user by ID
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: User found
+        "404":
+          description: User not found
+
+    put:
+      tags: [Users]
+      summary: Update user
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UserUpdate"
+      responses:
+        "200":
+          description: User updated
+        "400":
+          description: Invalid data
+
+    delete:
+      tags: [Users]
+      summary: Delete user
+      responses:
+        "204":
+          description: User deleted
+        "404":
+          description: User not found
+
+  /api/bookings/:
+    get:
+      tags: [Bookings]
+      summary: Get all bookings
+      responses:
+        "200":
+          description: List of bookings
+
+    post:
+      tags: [Bookings]
+      summary: Create booking
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BookingCreate"
+      responses:
+        "201":
+          description: Booking created
+        "400":
+          description: Validation error
+
+  /api/bookings/{id}/:
+    get:
+      tags: [Bookings]
+      summary: Get booking by ID
+      responses:
+        "200":
+          description: Booking found
+        "404":
+          description: Booking not found
+
+    put:
+      tags: [Bookings]
+      summary: Update booking
+      responses:
+        "200":
+          description: Booking updated
+        "400":
+          description: Invalid data
+
+    delete:
+      tags: [Bookings]
+      summary: Delete booking
+      responses:
+        "204":
+          description: Booking deleted
+
+components:
+  schemas:
+    LoginRequest:
+      type: object
+      required: [email, password]
+      properties:
+        email:
+          type: string
+          example: admin@example.com
+        password:
+          type: string
+          example: password123
+
+    LoginResponse:
+      type: object
+      properties:
+        access:
+          type: string
+        refresh:
+          type: string
+        user:
+          $ref: "#/components/schemas/User"
+
+    User:
+      type: object
+      properties:
+        id:
+          type: integer
+        email:
+          type: string
+        role:
+          type: string
+
+    UserCreate:
+      type: object
+      required: [email, password, role]
+      properties:
+        email:
+          type: string
+        password:
+          type: string
+        role:
+          type: string
+
+    UserUpdate:
+      type: object
+      properties:
+        role:
+          type: string
+
+    BookingCreate:
+      type: object
+      required: [topic, date, consultant_id]
+      properties:
+        topic:
+          type: string
+        date:
+          type: string
+          format: date
+        consultant_id:
+          type: integer
